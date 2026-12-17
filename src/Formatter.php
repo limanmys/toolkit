@@ -37,19 +37,26 @@ class Formatter
 	 */
 	public function process()
 	{
-		foreach ($this->attributes as $attribute => $value) {
-			$this->text = str_replace(
-				"@{:$attribute}",
-				$this->clean($value),
-				$this->text
-			);
-			$this->text = str_replace(
-				"{:$attribute}",
-				$this->cleanWithoutQuotes($value),
-				$this->text
-			);
-			$this->text = str_replace(":$attribute:", $value, $this->text);
-		}
+		// One pass over the template: a substituted value is never scanned
+		// again, so a value containing another placeholder (":name:" is
+		// inserted unescaped) cannot be expanded and break out of its quotes.
+		$attributes = $this->attributes;
+		$this->text = preg_replace_callback(
+			'/@\{:([A-Za-z0-9_]+)\}|\{:([A-Za-z0-9_]+)\}|:([A-Za-z0-9_]+):/',
+			function (array $match) use ($attributes) {
+				if (($match[1] ?? '') !== '' && array_key_exists($match[1], $attributes)) {
+					return $this->clean((string) $attributes[$match[1]]);
+				}
+				if (($match[2] ?? '') !== '' && array_key_exists($match[2], $attributes)) {
+					return $this->cleanWithoutQuotes((string) $attributes[$match[2]]);
+				}
+				if (($match[3] ?? '') !== '' && array_key_exists($match[3], $attributes)) {
+					return (string) $attributes[$match[3]];
+				}
+				return $match[0];
+			},
+			$this->text
+		);
 		return $this->text;
 	}
 
