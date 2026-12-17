@@ -44,13 +44,24 @@ class Formatter
 		$this->text = preg_replace_callback(
 			'/@\{:([A-Za-z0-9_]+)\}|\{:([A-Za-z0-9_]+)\}|:([A-Za-z0-9_]+):/',
 			function (array $match) use ($attributes) {
-				if (($match[1] ?? '') !== '' && array_key_exists($match[1], $attributes)) {
+				if (
+					($match[1] ?? '') !== '' &&
+					array_key_exists($match[1], $attributes)
+				) {
 					return $this->clean((string) $attributes[$match[1]]);
 				}
-				if (($match[2] ?? '') !== '' && array_key_exists($match[2], $attributes)) {
-					return $this->cleanWithoutQuotes((string) $attributes[$match[2]]);
+				if (
+					($match[2] ?? '') !== '' &&
+					array_key_exists($match[2], $attributes)
+				) {
+					return $this->cleanWithoutQuotes(
+						(string) $attributes[$match[2]]
+					);
 				}
-				if (($match[3] ?? '') !== '' && array_key_exists($match[3], $attributes)) {
+				if (
+					($match[3] ?? '') !== '' &&
+					array_key_exists($match[3], $attributes)
+				) {
 					return (string) $attributes[$match[3]];
 				}
 				return $match[0];
